@@ -1,0 +1,5 @@
+---
+triple:          'arm64-apple-darwin'
+binary-path:     '/Users/_vaibhav.t/Documents/Ece 3/Build/MazeMouse/src/output/main'
+relocations:     []
+...

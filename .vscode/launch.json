@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run MazeMouse",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/MazeMouse",
+            "cwd": "${workspaceFolder}",
+            "MIMode": "lldb"
+        }
+    ]
+}

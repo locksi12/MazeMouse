@@ -1,0 +1,16 @@
+#pragma once
+
+#include "Maze.h"
+#include "Mouse.h"
+
+class Robot
+{
+public:
+
+    Maze maze;
+
+    Mouse mouse;
+
+    void think();
+
+};
