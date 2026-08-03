@@ -13,4 +13,5 @@ public:
 
     void think();
 
+    bool wallInFront();
 };

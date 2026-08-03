@@ -1,31 +1,16 @@
-#include <iostream>
-
 #include "Robot.h"
+#include "Simulator.h"
 
 int main()
 {
     Robot robot;
+    Simulator simulator;
 
     robot.mouse.row = 5;
     robot.mouse.column = 8;
+    robot.mouse.direction = Direction::East;
 
-    robot.mouse.direction = Direction::North;
-
-    robot.maze.getCell(5,8).northWall = true;
-
-    std::cout << "Before\n";
-
-    std::cout << "Direction : "
-              << toString(robot.mouse.direction)
-              << std::endl;
-
-    robot.think();
-
-    std::cout << "\nAfter\n";
-
-    std::cout << "Direction : "
-              << toString(robot.mouse.direction)
-              << std::endl;
+    simulator.draw(robot);
 
     return 0;
 }
