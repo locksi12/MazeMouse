@@ -14,4 +14,6 @@ public:
     void think();
 
     bool wallInFront();
+     
+    bool wallOnLeft();
 };
