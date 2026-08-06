@@ -16,4 +16,10 @@ public:
     bool wallInFront();
      
     bool wallOnLeft();
+
+    bool wallOnRight();
+
+    bool wallBehind();
+
+    bool visitedOnLeft();
 };
