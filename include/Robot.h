@@ -22,4 +22,10 @@ public:
     bool wallBehind();
 
     bool visitedOnLeft();
+     
+    bool visitedOnRight();
+
+    bool visitedInFront();
+
+    bool visitedBehind();
 };

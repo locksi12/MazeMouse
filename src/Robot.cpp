@@ -24,37 +24,43 @@ bool Robot::wallInFront()
 }
 
 
-
 void Robot::think()
 {
-    while(wallInFront())
+    // Try Left
+    if(!wallOnLeft() && !visitedOnLeft())
     {
-        mouse.turnRight();
+        mouse.turnLeft();
+        mouse.moveForward();
     }
 
-    mouse.moveForward();
+    // Try Front
+    else if(!wallInFront() && !visitedInFront())
+    {
+        mouse.moveForward();
+    }
+
+    // Try Right
+    else if(!wallOnRight() && !visitedOnRight())
+    {
+        mouse.turnRight();
+        mouse.moveForward();
+    }
+
+    // Otherwise go back
+    else
+    {
+        mouse.turnAround();
+
+        if(!wallInFront())
+        {
+            mouse.moveForward();
+        }
+    }
+
+    // Mark current cell as visited
     maze.getCell(mouse.row, mouse.column).visited = true;
 }
 
-bool Robot::wallInFront()
-{
-    if(mouse.direction == Direction::North)
-    {
-        return maze.getCell(mouse.row, mouse.column).northWall;
-    }
-    else if(mouse.direction == Direction::East)
-    {
-        return maze.getCell(mouse.row, mouse.column).eastWall;
-    }
-    else if(mouse.direction == Direction::South)
-    {
-        return maze.getCell(mouse.row, mouse.column).southWall;
-    }
-    else
-    {
-        return maze.getCell(mouse.row, mouse.column).westWall;
-    }
-}
 
 bool Robot :: wallOnLeft() 
 {
@@ -118,7 +124,7 @@ bool Robot :: wallBehind()
     }
     
 }
-
+  
 bool Robot::visitedOnLeft()
 {
     if(mouse.direction == Direction::North)
@@ -137,4 +143,59 @@ bool Robot::visitedOnLeft()
     {
         return maze.getCell(mouse.row +1, mouse.column).visited;
     }
+}
+
+bool Robot::visitedOnRight(){
+    if(mouse.direction == Direction::North)
+    {
+        return maze.getCell(mouse.row, mouse.column +1).visited;
+    }
+    else if(mouse.direction == Direction::East)
+    {
+        return maze.getCell(mouse.row +1, mouse.column).visited;
+    }
+    else if(mouse.direction == Direction::South)
+    {
+        return maze.getCell(mouse.row, mouse.column -1).visited;
+    }
+    else 
+    {
+        return maze.getCell(mouse.row -1, mouse.column).visited;
+    }
+}
+
+bool Robot::visitedBehind(){
+    if(mouse.direction ==Direction::North)
+    {
+        return maze.getCell(mouse.row +1, mouse.column).visited;
+    }
+    else if (mouse.direction == Direction::East)
+    {
+        return maze.getCell(mouse.row, mouse.column -1).visited;
+    }
+    else if(mouse.direction == Direction::South)
+    {
+        return maze.getCell(mouse.row -1,mouse.column).visited;
+    }
+    else {
+        return maze.getCell(mouse.row, mouse.column +1).visited;
+    }
+}
+
+bool Robot::visitedInFront(){
+    if (mouse.direction == Direction::North)
+    {
+        return maze.getCell(mouse.row -1,mouse.column).visited;
+    }
+    else if (mouse.direction == Direction::East){
+        return maze.getCell(mouse.row,mouse.column+1).visited;
+    }
+    else if(mouse.direction == Direction::South)
+    {
+        return maze.getCell(mouse.row +1, mouse.column).visited;
+    }
+    else {
+        return maze.getCell(mouse.row, mouse.column-1).visited;
+    }
+
 }
