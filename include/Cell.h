@@ -10,5 +10,5 @@ public:
 
     bool visited = false;
 
-    int floodValue = -1;
+    int floodValue = 255;
 };

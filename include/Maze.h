@@ -2,6 +2,8 @@
 
 #include "Cell.h"
 #include "Direction.h"
+#include "Position.h"
+#include <queue>
 
 class Maze
 {
@@ -19,6 +21,10 @@ public:
     void addWall(int row, int column, Direction direction);
 
     void loadTestMaze();
+
+    void initializeFloodValues();
+
+    void floodFill();
 
    
 };

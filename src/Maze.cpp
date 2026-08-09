@@ -1,9 +1,12 @@
 #include "Maze.h"
+#include "Position.h"
+#include <queue>
 
 Maze::Maze()
 {
     initializeWalls();
     loadTestMaze();
+    initializeFloodValues();
 }
 
 Cell& Maze::getCell(int row, int column)
@@ -104,4 +107,94 @@ void Maze::loadTestMaze()
     addWall(8, 11, Direction::West);
     addWall(9, 11, Direction::West);
     addWall(10, 11, Direction::West);
+}
+
+void Maze::initializeFloodValues()
+{
+    for(int row = 0; row < 16; row++)
+    {
+        for(int column = 0; column < 16; column++)
+        {
+            cells[row][column].floodValue = 255;
+        }
+    }
+
+    cells[7][7].floodValue = 0;
+    cells[7][8].floodValue = 0;
+    cells[8][7].floodValue = 0;
+    cells[8][8].floodValue = 0;
+}
+void Maze::floodFill()
+{
+    std::queue<Position> queue;
+
+    queue.push({7, 7});
+    queue.push({7, 8});
+    queue.push({8, 7});
+    queue.push({8, 8});
+
+    while(!queue.empty())
+    {
+        Position current = queue.front();
+        queue.pop();
+
+        int newValue =
+            cells[current.row][current.column].floodValue + 1;
+
+        // North
+        if(current.row > 0)
+        {
+            if(cells[current.row - 1][current.column].floodValue == 255)
+            {
+                cells[current.row - 1][current.column].floodValue = newValue;
+
+                queue.push({
+                    current.row - 1,
+                    current.column
+                });
+            }
+        }
+
+        // East
+        if(current.column < 15)
+        {
+            if(cells[current.row][current.column + 1].floodValue == 255)
+            {
+                cells[current.row][current.column + 1].floodValue = newValue;
+
+                queue.push({
+                    current.row,
+                    current.column + 1
+                });
+            }
+        }
+
+        // South
+        if(current.row < 15)
+        {
+            if(cells[current.row + 1][current.column].floodValue == 255)
+            {
+                cells[current.row + 1][current.column].floodValue = newValue;
+
+                queue.push({
+                    current.row + 1,
+                    current.column
+                });
+            }
+        }
+
+        // West
+        if(current.column > 0)
+        {
+            if(cells[current.row][current.column - 1].floodValue == 255)
+            {
+                cells[current.row][current.column - 1].floodValue = newValue;
+
+                queue.push({
+                    current.row,
+                    current.column - 1
+                });
+            }
+        }
+    }
 }
