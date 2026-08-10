@@ -124,6 +124,7 @@ void Maze::initializeFloodValues()
     cells[8][7].floodValue = 0;
     cells[8][8].floodValue = 0;
 }
+
 void Maze::floodFill()
 {
     std::queue<Position> queue;
@@ -144,7 +145,8 @@ void Maze::floodFill()
         // North
         if(current.row > 0)
         {
-            if(cells[current.row - 1][current.column].floodValue == 255)
+            if(!cells[current.row][current.column].northWall &&
+               cells[current.row - 1][current.column].floodValue == 255)
             {
                 cells[current.row - 1][current.column].floodValue = newValue;
 
@@ -158,7 +160,8 @@ void Maze::floodFill()
         // East
         if(current.column < 15)
         {
-            if(cells[current.row][current.column + 1].floodValue == 255)
+            if(!cells[current.row][current.column].eastWall &&
+               cells[current.row][current.column + 1].floodValue == 255)
             {
                 cells[current.row][current.column + 1].floodValue = newValue;
 
@@ -172,7 +175,8 @@ void Maze::floodFill()
         // South
         if(current.row < 15)
         {
-            if(cells[current.row + 1][current.column].floodValue == 255)
+            if(!cells[current.row][current.column].southWall &&
+               cells[current.row + 1][current.column].floodValue == 255)
             {
                 cells[current.row + 1][current.column].floodValue = newValue;
 
@@ -186,7 +190,8 @@ void Maze::floodFill()
         // West
         if(current.column > 0)
         {
-            if(cells[current.row][current.column - 1].floodValue == 255)
+            if(!cells[current.row][current.column].westWall &&
+               cells[current.row][current.column - 1].floodValue == 255)
             {
                 cells[current.row][current.column - 1].floodValue = newValue;
 

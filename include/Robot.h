@@ -11,6 +11,8 @@ public:
 
     Mouse mouse;
 
+    Direction bestDirection();
+
     void think();
 
     bool wallInFront();
@@ -28,4 +30,6 @@ public:
     bool visitedInFront();
 
     bool visitedBehind();
+
+    void moveUsingFloodFill();
 };

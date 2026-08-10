@@ -8,16 +8,25 @@ int main()
 
     robot.maze.floodFill();
 
-    for(int row = 5; row <= 10; row++)
-    {
-        for(int column = 5; column <= 10; column++)
-        {
-            std::cout << robot.maze.getCell(row, column).floodValue
-                      << "\t";
-        }
+    std::cout << "Before" << std::endl;
 
-        std::cout << std::endl;
-    }
+    std::cout << "Row: "
+              << robot.mouse.row << std::endl;
+
+    std::cout << "Column: "
+              << robot.mouse.column << std::endl;
+
+    std::cout << std::endl;
+
+    robot.moveUsingFloodFill();
+
+    std::cout << "After" << std::endl;
+
+    std::cout << "Row: "
+              << robot.mouse.row << std::endl;
+
+    std::cout << "Column: "
+              << robot.mouse.column << std::endl;
 
     return 0;
 }

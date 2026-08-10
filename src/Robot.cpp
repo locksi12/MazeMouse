@@ -199,3 +199,154 @@ bool Robot::visitedInFront(){
     }
 
 }
+
+Direction Robot::bestDirection()
+{
+    int currentValue =
+        maze.getCell(mouse.row, mouse.column).floodValue;
+
+    int bestValue = currentValue;
+    Direction bestDirection = mouse.direction;
+
+    if(!wallOnLeft())
+    {
+        int value;
+
+        if(mouse.direction == Direction::North)
+            value = maze.getCell(mouse.row, mouse.column - 1).floodValue;
+        else if(mouse.direction == Direction::East)
+            value = maze.getCell(mouse.row - 1, mouse.column).floodValue;
+        else if(mouse.direction == Direction::South)
+            value = maze.getCell(mouse.row, mouse.column + 1).floodValue;
+        else
+            value = maze.getCell(mouse.row + 1, mouse.column).floodValue;
+
+        if(value < bestValue)
+        {
+            bestValue = value;
+
+            if(mouse.direction == Direction::North)
+                bestDirection = Direction::West;
+            else if(mouse.direction == Direction::East)
+                bestDirection = Direction::North;
+            else if(mouse.direction == Direction::South)
+                bestDirection = Direction::East;
+            else
+                bestDirection = Direction::South;
+        }
+    }
+
+    if(!wallInFront())
+    {
+        int value;
+
+        if(mouse.direction == Direction::North)
+            value = maze.getCell(mouse.row - 1, mouse.column).floodValue;
+        else if(mouse.direction == Direction::East)
+            value = maze.getCell(mouse.row, mouse.column + 1).floodValue;
+        else if(mouse.direction == Direction::South)
+            value = maze.getCell(mouse.row + 1, mouse.column).floodValue;
+        else
+            value = maze.getCell(mouse.row, mouse.column - 1).floodValue;
+
+        if(value < bestValue)
+        {
+            bestValue = value;
+            bestDirection = mouse.direction;
+        }
+    }
+
+    if(!wallOnRight())
+    {
+        int value;
+
+        if(mouse.direction == Direction::North)
+            value = maze.getCell(mouse.row, mouse.column + 1).floodValue;
+        else if(mouse.direction == Direction::East)
+            value = maze.getCell(mouse.row + 1, mouse.column).floodValue;
+        else if(mouse.direction == Direction::South)
+            value = maze.getCell(mouse.row, mouse.column - 1).floodValue;
+        else
+            value = maze.getCell(mouse.row - 1, mouse.column).floodValue;
+
+        if(value < bestValue)
+        {
+            bestValue = value;
+
+            if(mouse.direction == Direction::North)
+                bestDirection = Direction::East;
+            else if(mouse.direction == Direction::East)
+                bestDirection = Direction::South;
+            else if(mouse.direction == Direction::South)
+                bestDirection = Direction::West;
+            else
+                bestDirection = Direction::North;
+        }
+    }
+
+    if(!wallBehind())
+    {
+        int value;
+
+        if(mouse.direction == Direction::North)
+            value = maze.getCell(mouse.row + 1, mouse.column).floodValue;
+        else if(mouse.direction == Direction::East)
+            value = maze.getCell(mouse.row, mouse.column - 1).floodValue;
+        else if(mouse.direction == Direction::South)
+            value = maze.getCell(mouse.row - 1, mouse.column).floodValue;
+        else
+            value = maze.getCell(mouse.row, mouse.column + 1).floodValue;
+
+        if(value < bestValue)
+        {
+            bestValue = value;
+
+            if(mouse.direction == Direction::North)
+                bestDirection = Direction::South;
+            else if(mouse.direction == Direction::East)
+                bestDirection = Direction::West;
+            else if(mouse.direction == Direction::South)
+                bestDirection = Direction::North;
+            else
+                bestDirection = Direction::East;
+        }
+    }
+
+    return bestDirection;
+}
+
+
+void Robot::moveUsingFloodFill()
+{
+    Direction best = bestDirection();
+
+    if(best == mouse.direction)
+    {
+        mouse.moveForward();
+    }
+    else if(
+        (mouse.direction == Direction::North && best == Direction::East) ||
+        (mouse.direction == Direction::East && best == Direction::South) ||
+        (mouse.direction == Direction::South && best == Direction::West) ||
+        (mouse.direction == Direction::West && best == Direction::North)
+    )
+    {
+        mouse.turnRight();
+        mouse.moveForward();
+    }
+    else if(
+        (mouse.direction == Direction::North && best == Direction::West) ||
+        (mouse.direction == Direction::West && best == Direction::South) ||
+        (mouse.direction == Direction::South && best == Direction::East) ||
+        (mouse.direction == Direction::East && best == Direction::North)
+    )
+    {
+        mouse.turnLeft();
+        mouse.moveForward();
+    }
+    else
+    {
+        mouse.turnAround();
+        mouse.moveForward();
+    }
+}
