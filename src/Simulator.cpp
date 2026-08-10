@@ -53,7 +53,7 @@ void Simulator::draw(const Robot& robot)
             // Draw visited cells
             else if(robot.maze.getCell(row, column).visited)
             {
-                std::cout << " L ";
+                std::cout << " _ ";
             }
             // Draw empty cells
             else
@@ -83,4 +83,27 @@ void Simulator::draw(const Robot& robot)
     }
 
     std::cout << "+" << std::endl;
+}
+
+void Simulator::updateRobotWalls(Robot& robot)
+{
+    int row = robot.mouse.row;
+    int column = robot.mouse.column;
+
+    if(actualMaze.getCell(row, column).northWall)
+        robot.maze.addWall(row, column, Direction::North);
+
+    if(actualMaze.getCell(row, column).eastWall)
+        robot.maze.addWall(row, column, Direction::East);
+
+    if(actualMaze.getCell(row, column).southWall)
+        robot.maze.addWall(row, column, Direction::South);
+
+    if(actualMaze.getCell(row, column).westWall)
+        robot.maze.addWall(row, column, Direction::West);
+}
+
+Simulator::Simulator()
+{
+    actualMaze.loadCompetitionMaze();
 }

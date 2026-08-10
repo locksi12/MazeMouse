@@ -7,9 +7,13 @@ class Robot
 {
 public:
 
+
     Maze maze;
 
     Mouse mouse;
+
+    int moveCount = 0;
+    int turnCount = 0;
 
     Direction bestDirection();
 
@@ -32,4 +36,8 @@ public:
     bool visitedBehind();
 
     void moveUsingFloodFill();
+
+    void updateWalls();
+
+    bool atGoal();
 };

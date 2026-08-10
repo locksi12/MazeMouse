@@ -26,5 +26,7 @@ public:
 
     void floodFill();
 
-   
+    void loadCompetitionMaze();
+
+    void removeWall(int row, int column, Direction direction);
 };

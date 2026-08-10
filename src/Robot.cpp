@@ -320,33 +320,150 @@ void Robot::moveUsingFloodFill()
 {
     Direction best = bestDirection();
 
+    // Mark current cell as visited
+    maze.getCell(mouse.row, mouse.column).visited = true;
+
     if(best == mouse.direction)
     {
         mouse.moveForward();
+
+        moveCount++;
     }
     else if(
-        (mouse.direction == Direction::North && best == Direction::East) ||
-        (mouse.direction == Direction::East && best == Direction::South) ||
-        (mouse.direction == Direction::South && best == Direction::West) ||
-        (mouse.direction == Direction::West && best == Direction::North)
+        (mouse.direction == Direction::North &&
+         best == Direction::East) ||
+
+        (mouse.direction == Direction::East &&
+         best == Direction::South) ||
+
+        (mouse.direction == Direction::South &&
+         best == Direction::West) ||
+
+        (mouse.direction == Direction::West &&
+         best == Direction::North)
     )
     {
         mouse.turnRight();
+
+        turnCount++;
+
         mouse.moveForward();
+
+        moveCount++;
     }
     else if(
-        (mouse.direction == Direction::North && best == Direction::West) ||
-        (mouse.direction == Direction::West && best == Direction::South) ||
-        (mouse.direction == Direction::South && best == Direction::East) ||
-        (mouse.direction == Direction::East && best == Direction::North)
+        (mouse.direction == Direction::North &&
+         best == Direction::West) ||
+
+        (mouse.direction == Direction::West &&
+         best == Direction::South) ||
+
+        (mouse.direction == Direction::South &&
+         best == Direction::East) ||
+
+        (mouse.direction == Direction::East &&
+         best == Direction::North)
     )
     {
         mouse.turnLeft();
+
+        turnCount++;
+
         mouse.moveForward();
+
+        moveCount++;
     }
     else
     {
         mouse.turnAround();
+
+        turnCount++;
+
         mouse.moveForward();
+
+        moveCount++;
     }
+
+    // Mark new cell as visited
+    maze.getCell(mouse.row, mouse.column).visited = true;
+}
+
+void Robot::updateWalls()
+{
+    if(wallInFront())
+    {
+        if(mouse.direction == Direction::North)
+            maze.addWall(mouse.row, mouse.column, Direction::North);
+
+        else if(mouse.direction == Direction::East)
+            maze.addWall(mouse.row, mouse.column, Direction::East);
+
+        else if(mouse.direction == Direction::South)
+            maze.addWall(mouse.row, mouse.column, Direction::South);
+
+        else
+            maze.addWall(mouse.row, mouse.column, Direction::West);
+    }
+
+    if(wallOnLeft())
+    {
+        if(mouse.direction == Direction::North)
+            maze.addWall(mouse.row, mouse.column, Direction::West);
+
+        else if(mouse.direction == Direction::East)
+            maze.addWall(mouse.row, mouse.column, Direction::North);
+
+        else if(mouse.direction == Direction::South)
+            maze.addWall(mouse.row, mouse.column, Direction::East);
+
+        else
+            maze.addWall(mouse.row, mouse.column, Direction::South);
+    }
+
+    if(wallOnRight())
+    {
+        if(mouse.direction == Direction::North)
+            maze.addWall(mouse.row, mouse.column, Direction::East);
+
+        else if(mouse.direction == Direction::East)
+            maze.addWall(mouse.row, mouse.column, Direction::South);
+
+        else if(mouse.direction == Direction::South)
+            maze.addWall(mouse.row, mouse.column, Direction::West);
+
+        else
+            maze.addWall(mouse.row, mouse.column, Direction::North);
+    }
+
+    if(wallBehind())
+    {
+        if(mouse.direction == Direction::North)
+            maze.addWall(mouse.row, mouse.column, Direction::South);
+
+        else if(mouse.direction == Direction::East)
+            maze.addWall(mouse.row, mouse.column, Direction::West);
+
+        else if(mouse.direction == Direction::South)
+            maze.addWall(mouse.row, mouse.column, Direction::North);
+
+        else
+            maze.addWall(mouse.row, mouse.column, Direction::East);
+    }
+}
+
+bool Robot::atGoal()
+{
+    if(mouse.row == 7 && mouse.column == 7)
+        return true;
+
+    if(mouse.row == 7 && mouse.column == 8)
+        return true;
+
+    if(mouse.row == 8 && mouse.column == 7)
+        return true;
+
+    if(mouse.row == 8 && mouse.column == 8)
+        return true;
+
+    return false;
 }
