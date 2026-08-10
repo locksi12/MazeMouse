@@ -221,6 +221,7 @@ void Maze::floodFill()
         }
     }
 }
+
 void Maze::loadCompetitionMaze()
 {
     // Start with every internal wall present.
@@ -380,53 +381,59 @@ void Maze::loadCompetitionMaze()
 
     removeWall(12, 5, Direction::East);
 }
-
 void Maze::removeWall(int row, int column, Direction direction)
 {
+    // Never remove a wall outside the maze boundary.
+
+    if(row < 0 || row >= 16 ||
+       column < 0 || column >= 16)
+    {
+        return;
+    }
+
     switch(direction)
     {
         case Direction::North:
 
-            cells[row][column].northWall = false;
+            if(row == 0)
+                return;
 
-            if(row > 0)
-            {
-                cells[row - 1][column].southWall = false;
-            }
+            cells[row][column].northWall = false;
+            cells[row - 1][column].southWall = false;
 
             break;
+
 
         case Direction::East:
 
-            cells[row][column].eastWall = false;
+            if(column == 15)
+                return;
 
-            if(column < 15)
-            {
-                cells[row][column + 1].westWall = false;
-            }
+            cells[row][column].eastWall = false;
+            cells[row][column + 1].westWall = false;
 
             break;
+
 
         case Direction::South:
 
-            cells[row][column].southWall = false;
+            if(row == 15)
+                return;
 
-            if(row < 15)
-            {
-                cells[row + 1][column].northWall = false;
-            }
+            cells[row][column].southWall = false;
+            cells[row + 1][column].northWall = false;
 
             break;
+
 
         case Direction::West:
 
-            cells[row][column].westWall = false;
+            if(column == 0)
+                return;
 
-            if(column > 0)
-            {
-                cells[row][column - 1].eastWall = false;
-            }
+            cells[row][column].westWall = false;
+            cells[row][column - 1].eastWall = false;
 
             break;
     }
-}   
+}

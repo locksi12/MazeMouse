@@ -4,19 +4,31 @@ void Mouse::moveForward()
 {
     if(direction == Direction::North)
     {
-        row--;
+        if(row > 0)
+        {
+            row--;
+        }
     }
     else if(direction == Direction::East)
     {
-        column++;
+        if(column < 15)
+        {
+            column++;
+        }
     }
     else if(direction == Direction::South)
     {
-        row++;
+        if(row < 15)
+        {
+            row++;
+        }
     }
     else if(direction == Direction::West)
     {
-        column--;
+        if(column > 0)
+        {
+            column--;
+        }
     }
 }
 

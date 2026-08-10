@@ -2,32 +2,68 @@
 
 #include "Simulator.h"
 
+
+bool isPathCell(
+    const Robot& robot,
+    int row,
+    int column
+)
+{
+    for(const auto& position : robot.path)
+    {
+        if(position.row == row &&
+           position.column == column)
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+Simulator::Simulator()
+{
+    actualMaze.loadCompetitionMaze();
+}
+
+
 void Simulator::draw(const Robot& robot)
 {
     for(int row = 0; row < 16; row++)
     {
-        // Draw north walls
+        // Top wall
         for(int column = 0; column < 16; column++)
         {
             std::cout << "+";
 
             if(robot.maze.getCell(row, column).northWall)
+            {
                 std::cout << "---";
+            }
             else
+            {
                 std::cout << "   ";
+            }
         }
 
         std::cout << "+" << std::endl;
 
-        // Draw west walls and cell contents
+
+        // Cell contents and vertical walls
         for(int column = 0; column < 16; column++)
         {
             if(robot.maze.getCell(row, column).westWall)
+            {
                 std::cout << "|";
+            }
             else
+            {
                 std::cout << " ";
+            }
 
-            // Draw robot
+
+            // Current robot position
             if(robot.mouse.row == row &&
                robot.mouse.column == column)
             {
@@ -50,60 +86,94 @@ void Simulator::draw(const Robot& robot)
                         break;
                 }
             }
-            // Draw visited cells
+
+            // Robot's actual path
+            else if(isPathCell(robot, row, column))
+            {
+                std::cout << " * ";
+            }
+
+            // Visited cell
             else if(robot.maze.getCell(row, column).visited)
             {
-                std::cout << " _ ";
+                std::cout << " . ";
             }
-            // Draw empty cells
+
+            // Unknown / untouched cell
             else
             {
                 std::cout << "   ";
             }
         }
 
-        // Draw right boundary
-        if(robot.maze.getCell(row, 15).eastWall)
-            std::cout << "|";
-        else
-            std::cout << " ";
 
+        // Right boundary
+        std::cout << "|";
         std::cout << std::endl;
     }
 
-    // Draw bottom boundary
+
+    // Bottom wall
     for(int column = 0; column < 16; column++)
     {
         std::cout << "+";
 
         if(robot.maze.getCell(15, column).southWall)
+        {
             std::cout << "---";
+        }
         else
+        {
             std::cout << "   ";
+        }
     }
 
     std::cout << "+" << std::endl;
 }
+
 
 void Simulator::updateRobotWalls(Robot& robot)
 {
     int row = robot.mouse.row;
     int column = robot.mouse.column;
 
+
     if(actualMaze.getCell(row, column).northWall)
-        robot.maze.addWall(row, column, Direction::North);
+    {
+        robot.maze.addWall(
+            row,
+            column,
+            Direction::North
+        );
+    }
+
 
     if(actualMaze.getCell(row, column).eastWall)
-        robot.maze.addWall(row, column, Direction::East);
+    {
+        robot.maze.addWall(
+            row,
+            column,
+            Direction::East
+        );
+    }
+
 
     if(actualMaze.getCell(row, column).southWall)
-        robot.maze.addWall(row, column, Direction::South);
+    {
+        robot.maze.addWall(
+            row,
+            column,
+            Direction::South
+        );
+    }
+
 
     if(actualMaze.getCell(row, column).westWall)
-        robot.maze.addWall(row, column, Direction::West);
-}
-
-Simulator::Simulator()
-{
-    actualMaze.loadCompetitionMaze();
+    {
+        robot.maze.addWall(
+            row,
+            column,
+            Direction::West
+        );
+    }
 }

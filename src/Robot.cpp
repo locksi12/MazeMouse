@@ -199,31 +199,38 @@ bool Robot::visitedInFront(){
     }
 
 }
-
 Direction Robot::bestDirection()
 {
     int currentValue =
         maze.getCell(mouse.row, mouse.column).floodValue;
 
-    int bestValue = currentValue;
+    int bestValue = 255;
     Direction bestDirection = mouse.direction;
+    bool bestVisited = true;
 
+    // LEFT
     if(!wallOnLeft())
     {
-        int value;
+        int row = mouse.row;
+        int column = mouse.column;
 
         if(mouse.direction == Direction::North)
-            value = maze.getCell(mouse.row, mouse.column - 1).floodValue;
+            column--;
         else if(mouse.direction == Direction::East)
-            value = maze.getCell(mouse.row - 1, mouse.column).floodValue;
+            row--;
         else if(mouse.direction == Direction::South)
-            value = maze.getCell(mouse.row, mouse.column + 1).floodValue;
+            column++;
         else
-            value = maze.getCell(mouse.row + 1, mouse.column).floodValue;
+            row++;
 
-        if(value < bestValue)
+        int value = maze.getCell(row, column).floodValue;
+        bool visited = maze.getCell(row, column).visited;
+
+        if(value < bestValue ||
+           (value == bestValue && !visited && bestVisited))
         {
             bestValue = value;
+            bestVisited = visited;
 
             if(mouse.direction == Direction::North)
                 bestDirection = Direction::West;
@@ -236,42 +243,56 @@ Direction Robot::bestDirection()
         }
     }
 
+    // FRONT
     if(!wallInFront())
     {
-        int value;
+        int row = mouse.row;
+        int column = mouse.column;
 
         if(mouse.direction == Direction::North)
-            value = maze.getCell(mouse.row - 1, mouse.column).floodValue;
+            row--;
         else if(mouse.direction == Direction::East)
-            value = maze.getCell(mouse.row, mouse.column + 1).floodValue;
+            column++;
         else if(mouse.direction == Direction::South)
-            value = maze.getCell(mouse.row + 1, mouse.column).floodValue;
+            row++;
         else
-            value = maze.getCell(mouse.row, mouse.column - 1).floodValue;
+            column--;
 
-        if(value < bestValue)
+        int value = maze.getCell(row, column).floodValue;
+        bool visited = maze.getCell(row, column).visited;
+
+        if(value < bestValue ||
+           (value == bestValue && !visited && bestVisited))
         {
             bestValue = value;
+            bestVisited = visited;
             bestDirection = mouse.direction;
         }
     }
 
+    // RIGHT
     if(!wallOnRight())
     {
-        int value;
+        int row = mouse.row;
+        int column = mouse.column;
 
         if(mouse.direction == Direction::North)
-            value = maze.getCell(mouse.row, mouse.column + 1).floodValue;
+            column++;
         else if(mouse.direction == Direction::East)
-            value = maze.getCell(mouse.row + 1, mouse.column).floodValue;
+            row++;
         else if(mouse.direction == Direction::South)
-            value = maze.getCell(mouse.row, mouse.column - 1).floodValue;
+            column--;
         else
-            value = maze.getCell(mouse.row - 1, mouse.column).floodValue;
+            row--;
 
-        if(value < bestValue)
+        int value = maze.getCell(row, column).floodValue;
+        bool visited = maze.getCell(row, column).visited;
+
+        if(value < bestValue ||
+           (value == bestValue && !visited && bestVisited))
         {
             bestValue = value;
+            bestVisited = visited;
 
             if(mouse.direction == Direction::North)
                 bestDirection = Direction::East;
@@ -284,22 +305,29 @@ Direction Robot::bestDirection()
         }
     }
 
+    // BEHIND
     if(!wallBehind())
     {
-        int value;
+        int row = mouse.row;
+        int column = mouse.column;
 
         if(mouse.direction == Direction::North)
-            value = maze.getCell(mouse.row + 1, mouse.column).floodValue;
+            row++;
         else if(mouse.direction == Direction::East)
-            value = maze.getCell(mouse.row, mouse.column - 1).floodValue;
+            column--;
         else if(mouse.direction == Direction::South)
-            value = maze.getCell(mouse.row - 1, mouse.column).floodValue;
+            row--;
         else
-            value = maze.getCell(mouse.row, mouse.column + 1).floodValue;
+            column++;
 
-        if(value < bestValue)
+        int value = maze.getCell(row, column).floodValue;
+        bool visited = maze.getCell(row, column).visited;
+
+        if(value < bestValue ||
+           (value == bestValue && !visited && bestVisited))
         {
             bestValue = value;
+            bestVisited = visited;
 
             if(mouse.direction == Direction::North)
                 bestDirection = Direction::South;
@@ -319,6 +347,11 @@ Direction Robot::bestDirection()
 void Robot::moveUsingFloodFill()
 {
     Direction best = bestDirection();
+
+    path.push_back({
+         mouse.row,
+          mouse.column
+    });
 
     // Mark current cell as visited
     maze.getCell(mouse.row, mouse.column).visited = true;

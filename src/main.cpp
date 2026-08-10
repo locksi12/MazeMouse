@@ -1,5 +1,6 @@
 #include <iostream>
-
+#include <thread>
+#include <chrono>
 #include "Robot.h"
 #include "Simulator.h"
 
@@ -10,59 +11,26 @@ int main()
 
     for(int step = 0; step < 100; step++)
     {
-        std::cout << "\n========================================" << std::endl;
-        std::cout << "Step: " << step << std::endl;
+        // Clear terminal
+        std::cout << "\033[2J\033[H";
+
+        std::cout << "========================================" << std::endl;
+        std::cout << "          MICROMOUSE SIMULATOR          " << std::endl;
+        std::cout << "========================================" << std::endl;
+
+        std::cout << "Step: "
+                  << step
+                  << std::endl;
 
         std::cout << "Position: "
-                  << robot.mouse.row << ", "
-                  << robot.mouse.column << std::endl;
+                  << robot.mouse.row
+                  << ", "
+                  << robot.mouse.column
+                  << std::endl;
 
-        if(robot.atGoal())
-{
-    std::cout << "GOAL REACHED!" << std::endl;
+        std::cout << "Direction: ";
 
-    std::cout << "Total moves: "
-              << robot.moveCount
-              << std::endl;
-
-    std::cout << "Total turns: "
-              << robot.turnCount
-              << std::endl;
-
-    int visitedCount = 0;
-
-    for(int row = 0; row < 16; row++)
-    {
-        for(int column = 0; column < 16; column++)
-        {
-            if(robot.maze.getCell(row, column).visited)
-            {
-                visitedCount++;
-            }
-        }
-    }
-
-    std::cout << "Unique cells visited: "
-              << visitedCount
-              << std::endl;
-
-    simulator.draw(robot);
-
-    break;
-}
-
-        // Discover walls at current position
-        simulator.updateRobotWalls(robot);
-
-        // Recalculate flood values
-        robot.maze.floodFill();
-
-        // Decide where to go
-        Direction best = robot.bestDirection();
-
-        std::cout << "Best direction: ";
-
-        switch(best)
+        switch(robot.mouse.direction)
         {
             case Direction::North:
                 std::cout << "North";
@@ -83,11 +51,68 @@ int main()
 
         std::cout << std::endl;
 
-        // Move one cell
+        std::cout << "Moves: "
+                  << robot.moveCount
+                  << std::endl;
+
+        std::cout << "Turns: "
+                  << robot.turnCount
+                  << std::endl;
+
+        std::cout << std::endl;
+
+        // Draw current state
+        simulator.draw(robot);
+
+        // Check goal
+        if(robot.atGoal())
+        {
+            std::cout << std::endl;
+            std::cout << "========================================" << std::endl;
+            std::cout << "             GOAL REACHED!              " << std::endl;
+            std::cout << "========================================" << std::endl;
+
+            int visitedCount = 0;
+
+            for(int row = 0; row < 16; row++)
+            {
+                for(int column = 0; column < 16; column++)
+                {
+                    if(robot.maze.getCell(row, column).visited)
+                    {
+                        visitedCount++;
+                    }
+                }
+            }
+
+            std::cout << "Total moves: "
+                      << robot.moveCount
+                      << std::endl;
+
+            std::cout << "Total turns: "
+                      << robot.turnCount
+                      << std::endl;
+
+            std::cout << "Unique cells visited: "
+                      << visitedCount
+                      << std::endl;
+
+            break;
+        }
+
+        // Discover walls
+        simulator.updateRobotWalls(robot);
+
+        // Recalculate flood values
+        robot.maze.floodFill();
+
+        // Move robot
         robot.moveUsingFloodFill();
 
-        // Draw the known maze
-        simulator.draw(robot);
+        // Animation speed
+        std::this_thread::sleep_for(
+            std::chrono::milliseconds(50)
+        );
     }
 
     return 0;
