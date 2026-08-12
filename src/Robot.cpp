@@ -343,25 +343,35 @@ Direction Robot::bestDirection()
     return bestDirection;
 }
 
-
 void Robot::moveUsingFloodFill()
 {
     Direction best = bestDirection();
 
-    path.push_back({
-         mouse.row,
-          mouse.column
-    });
+    // Record current position before movement.
+    if(path.empty() ||
+       path.back().row != mouse.row ||
+       path.back().column != mouse.column)
+    {
+        path.push_back({
+            mouse.row,
+            mouse.column
+        });
+    }
 
-    // Mark current cell as visited
+    // Mark current cell as visited.
     maze.getCell(mouse.row, mouse.column).visited = true;
 
+
+    // Move straight.
     if(best == mouse.direction)
     {
         mouse.moveForward();
 
         moveCount++;
     }
+
+
+    // Turn right.
     else if(
         (mouse.direction == Direction::North &&
          best == Direction::East) ||
@@ -384,6 +394,9 @@ void Robot::moveUsingFloodFill()
 
         moveCount++;
     }
+
+
+    // Turn left.
     else if(
         (mouse.direction == Direction::North &&
          best == Direction::West) ||
@@ -406,6 +419,9 @@ void Robot::moveUsingFloodFill()
 
         moveCount++;
     }
+
+
+    // Turn around.
     else
     {
         mouse.turnAround();
@@ -417,10 +433,22 @@ void Robot::moveUsingFloodFill()
         moveCount++;
     }
 
-    // Mark new cell as visited
-    maze.getCell(mouse.row, mouse.column).visited = true;
-}
 
+    // Mark new cell as visited.
+    maze.getCell(mouse.row, mouse.column).visited = true;
+
+
+    // Record the new position.
+    if(path.empty() ||
+       path.back().row != mouse.row ||
+       path.back().column != mouse.column)
+    {
+        path.push_back({
+            mouse.row,
+            mouse.column
+        });
+    }
+}
 void Robot::updateWalls()
 {
     if(wallInFront())

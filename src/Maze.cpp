@@ -1,14 +1,19 @@
 #include "Maze.h"
 #include "Position.h"
+
+#include <fstream>
+#include <iostream>
 #include <queue>
 #include <random>
 #include <vector>
 #include <algorithm>
+#include <string>
+
 
 Maze::Maze()
 {
     initializeWalls();
-    loadTestMaze();
+   //loadTestMaze();
     initializeFloodValues();
 }
 
@@ -381,6 +386,154 @@ void Maze::loadCompetitionMaze()
 
     removeWall(12, 5, Direction::East);
 }
+
+void Maze::loadFromFile(const std::string& filename)
+{
+    std::ifstream file(filename);
+
+    if(!file.is_open())
+    {
+        std::cerr << "ERROR: Could not open maze file: "
+                  << filename
+                  << std::endl;
+
+        return;
+    }
+
+    std::vector<std::string> lines;
+    std::string line;
+
+    while(std::getline(file, line))
+    {
+        lines.push_back(line);
+    }
+
+    file.close();
+
+    // A 16x16 ASCII maze must contain 33 lines.
+    if(lines.size() < 33)
+    {
+        std::cerr << "ERROR: Invalid maze file. Expected 33 lines."
+                  << std::endl;
+
+        return;
+    }
+
+    // Clear all walls first.
+    for(int row = 0; row < 16; row++)
+    {
+        for(int column = 0; column < 16; column++)
+        {
+            cells[row][column].northWall = false;
+            cells[row][column].eastWall = false;
+            cells[row][column].southWall = false;
+            cells[row][column].westWall = false;
+        }
+    }
+
+    // Read the ASCII maze.
+    //
+    // Horizontal wall:
+    // row = 2 * mazeRow
+    //
+    // Vertical wall:
+    // row = 2 * mazeRow + 1
+
+    for(int row = 0; row < 16; row++)
+    {
+        for(int column = 0; column < 16; column++)
+        {
+            int horizontalTop = 2 * row;
+            int verticalLine = 2 * row + 1;
+            int horizontalBottom = 2 * row + 2;
+
+            int horizontalPosition = 4 * column + 1;
+            int westPosition = 4 * column;
+            int eastPosition = 4 * column + 4;
+
+            // NORTH WALL
+
+            if(horizontalTop < static_cast<int>(lines.size()) &&
+               horizontalPosition < static_cast<int>(lines[horizontalTop].size()))
+            {
+                if(lines[horizontalTop][horizontalPosition] == '-')
+                {
+                    cells[row][column].northWall = true;
+                }
+            }
+
+            // SOUTH WALL
+
+            if(horizontalBottom < static_cast<int>(lines.size()) &&
+               horizontalPosition < static_cast<int>(lines[horizontalBottom].size()))
+            {
+                if(lines[horizontalBottom][horizontalPosition] == '-')
+                {
+                    cells[row][column].southWall = true;
+                }
+            }
+
+            // WEST WALL
+
+            if(verticalLine < static_cast<int>(lines.size()) &&
+               westPosition < static_cast<int>(lines[verticalLine].size()))
+            {
+                if(lines[verticalLine][westPosition] == '|')
+                {
+                    cells[row][column].westWall = true;
+                }
+            }
+
+            // EAST WALL
+
+            if(verticalLine < static_cast<int>(lines.size()) &&
+               eastPosition < static_cast<int>(lines[verticalLine].size()))
+            {
+                if(lines[verticalLine][eastPosition] == '|')
+                {
+                    cells[row][column].eastWall = true;
+                }
+            }
+        }
+    }
+
+    // Make absolutely sure the outer boundary exists.
+
+    for(int row = 0; row < 16; row++)
+    {
+        cells[row][0].westWall = true;
+        cells[row][15].eastWall = true;
+    }
+
+    for(int column = 0; column < 16; column++)
+    {
+        cells[0][column].northWall = true;
+        cells[15][column].southWall = true;
+    }
+
+    // Reset visited information.
+
+    for(int row = 0; row < 16; row++)
+    {
+        for(int column = 0; column < 16; column++)
+        {
+            cells[row][column].visited = false;
+        }
+    }
+
+    // Calculate flood values using the loaded maze.
+
+    floodFill();
+
+    std::cout << "Maze loaded successfully: "
+              << filename
+              << std::endl;
+}
+
+
+
+
+
 void Maze::removeWall(int row, int column, Direction direction)
 {
     // Never remove a wall outside the maze boundary.

@@ -24,9 +24,8 @@ bool isPathCell(
 
 Simulator::Simulator()
 {
-    actualMaze.loadCompetitionMaze();
+    actualMaze.loadFromFile("mazes/jc93.txt");
 }
-
 
 void Simulator::draw(const Robot& robot)
 {

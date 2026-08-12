@@ -1,0 +1,15 @@
+{
+  "step": 0,
+  "row": 15,
+  "column": 0,
+  "direction": "North",
+  "moves": 0,
+  "turns": 0,
+  "visited": 0,
+  "running": false,
+  "finished": false,
+  "elapsed_ms": 0,
+  "path": [
+    {"row": 15, "column": 0}
+  ]
+}

@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>MazeMouse Simulator</title>
+
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+
+body {
+
+    margin: 0;
+
+    min-height: 100vh;
+
+    background: #111827;
+
+    color: white;
+
+    font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Arial,
+        sans-serif;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+}
+
+
+.app {
+
+    display: flex;
+
+    gap: 30px;
+
+    padding: 30px;
+
+    width: 100%;
+
+    max-width: 1500px;
+
+    align-items: flex-start;
+
+}
+
+
+.maze-panel {
+
+    background: white;
+
+    padding: 18px;
+
+    border-radius: 14px;
+
+    box-shadow:
+        0 20px 50px rgba(0,0,0,0.35);
+
+}
+
+
+canvas {
+
+    display: block;
+
+    background: white;
+
+}
+
+
+.side-panel {
+
+    width: 280px;
+
+}
+
+
+.title {
+
+    font-size: 28px;
+
+    font-weight: 700;
+
+    margin-bottom: 5px;
+
+}
+
+
+.subtitle {
+
+    color: #9ca3af;
+
+    font-size: 14px;
+
+    margin-bottom: 20px;
+
+}
+
+
+.card {
+
+    background: #1f2937;
+
+    border-radius: 12px;
+
+    padding: 18px;
+
+}
+
+
+.stat {
+
+    margin-bottom: 15px;
+
+}
+
+
+.label {
+
+    color: #9ca3af;
+
+    font-size: 12px;
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.8px;
+
+}
+
+
+.value {
+
+    font-size: 21px;
+
+    font-weight: 600;
+
+}
+
+
+.controls {
+
+    display: flex;
+
+    gap: 10px;
+
+    margin-top: 18px;
+
+}
+
+
+button {
+
+    flex: 1;
+
+    padding: 12px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    color: white;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+}
+
+
+.start {
+
+    background: #2563eb;
+
+}
+
+
+.reset {
+
+    background: #374151;
+
+}
+
+
+.legend {
+
+    background: #1f2937;
+
+    border-radius: 12px;
+
+    padding: 18px;
+
+    margin-top: 15px;
+
+}
+
+
+.legend-item {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    margin-bottom: 8px;
+
+    font-size: 13px;
+
+    color: #d1d5db;
+
+}
+
+
+.legend-box {
+
+    width: 16px;
+
+    height: 16px;
+
+    border-radius: 4px;
+
+}
+
+
+.robot-color {
+
+    background: #ef4444;
+
+}
+
+
+.path-color {
+
+    background: #60a5fa;
+
+}
+
+
+.goal-color {
+
+    background: #2563eb;
+
+}
+
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="app">
+
+
+<div class="maze-panel">
+
+<canvas id="mazeCanvas"></canvas>
+
+</div>
+
+
+<div class="side-panel">
+
+
+<div class="title">
+MICROMOUSE
+</div>
+
+
+<div class="subtitle">
+Competition Maze Simulator
+</div>
+
+
+<div class="card">
+
+
+<div class="stat">
+
+<div class="label">
+Status
+</div>
+
+<div class="value"
+     id="status">
+READY
+</div>
+
+</div>
+
+
+<div class="stat">
+
+<div class="label">
+Time
+</div>
+
+<div class="value"
+     id="timer">
+00:00.000
+</div>
+
+</div>
+
+
+<div class="stat">
+
+<div class="label">
+Step
+</div>
+
+<div class="value"
+     id="step">
+0
+</div>
+
+</div>
+
+
+<div class="stat">
+
+<div class="label">
+Position
+</div>
+
+<div class="value"
+     id="position">
+15, 0
+</div>
+
+</div>
+
+
+<div class="stat">
+
+<div class="label">
+Direction
+</div>
+
+<div class="value"
+     id="direction">
+North
+</div>
+
+</div>
+
+
+<div class="stat">
+
+<div class="label">
+Moves
+</div>
+
+<div class="value"
+     id="moves">
+0
+</div>
+
+</div>
+
+
+<div class="stat">
+
+<div class="label">
+Turns
+</div>
+
+<div class="value"
+     id="turns">
+0
+</div>
+
+</div>
+
+
+<div class="stat">
+
+<div class="label">
+Visited Cells
+</div>
+
+<div class="value"
+     id="visited">
+1
+</div>
+
+</div>
+
+
+<div class="controls">
+
+<button
+    class="start"
+    onclick="startSimulation()">
+
+START
+
+</button>
+
+
+<button
+    class="reset"
+    onclick="resetSimulation()">
+
+RESET
+
+</button>
+
+</div>
+
+
+</div>
+
+
+<div class="legend">
+
+<div class="legend-item">
+
+<div class="legend-box robot-color"></div>
+
+Robot
+
+</div>
+
+
+<div class="legend-item">
+
+<div class="legend-box path-color"></div>
+
+Path
+
+</div>
+
+
+<div class="legend-item">
+
+<div class="legend-box goal-color"></div>
+
+Goal
+
+</div>
+
+</div>
+
+
+</div>
+
+</div>
+
+
+<script>
+
+
+const SIZE = 16;
+
+const CELL = 42;
+
+
+const canvas =
+    document.getElementById("mazeCanvas");
+
+const ctx =
+    canvas.getContext("2d");
+
+
+canvas.width =
+    SIZE * CELL;
+
+canvas.height =
+    SIZE * CELL;
+
+
+let maze = null;
+
+
+/*
+    Actual path received from C++.
+*/
+
+let completePath = [];
+
+
+/*
+    Path currently being animated.
+*/
+
+let visiblePath = [];
+
+
+/*
+    Current visual robot position.
+*/
+
+let visualRobot = {
+
+    row: 15,
+
+    column: 0,
+
+    direction: "North"
+
+};
+
+
+/*
+    Animation state.
+*/
+
+let animationIndex = 0;
+
+let animationRunning = false;
+
+let lastReceivedPathLength = 0;
+
+let pathLoaded = false;
+
+/*
+    Current C++ state.
+*/
+
+let currentState = null;
+
+
+/* =========================
+   LOAD MAZE
+========================= */
+
+function loadMaze()
+{
+
+    fetch("../mazes/jc93.txt")
+
+    .then(response =>
+    {
+        return response.text();
+    })
+
+    .then(text =>
+    {
+        maze =
+            parseMaze(text);
+
+        draw();
+    })
+
+    .catch(error =>
+    {
+        console.error(
+            "Maze error:",
+            error
+        );
+    });
+
+}
+
+
+/* =========================
+   PARSE MAZE
+========================= */
+
+function parseMaze(text)
+{
+
+    const lines =
+        text.trimEnd().split("\n");
+
+
+    const result = [];
+
+
+    for(
+        let row = 0;
+        row < SIZE;
+        row++
+    )
+    {
+
+        result[row] = [];
+
+
+        for(
+            let column = 0;
+            column < SIZE;
+            column++
+        )
+        {
+
+            const top =
+                2 * row;
+
+            const vertical =
+                2 * row + 1;
+
+            const bottom =
+                2 * row + 2;
+
+
+            const horizontalPosition =
+                4 * column + 1;
+
+
+            const westPosition =
+                4 * column;
+
+
+            const eastPosition =
+                4 * column + 4;
+
+
+            result[row][column] = {
+
+                north:
+                    lines[top] &&
+                    lines[top][horizontalPosition]
+                    === "-",
+
+
+                south:
+                    lines[bottom] &&
+                    lines[bottom][horizontalPosition]
+                    === "-",
+
+
+                west:
+                    lines[vertical] &&
+                    lines[vertical][westPosition]
+                    === "|",
+
+
+                east:
+                    lines[vertical] &&
+                    lines[vertical][eastPosition]
+                    === "|"
+
+            };
+
+        }
+
+    }
+
+
+    return result;
+
+}
+
+
+/* =========================
+   DRAW
+========================= */
+
+function draw()
+{
+
+    if(!maze)
+    {
+        return;
+    }
+
+
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+
+    drawPath();
+
+    drawGoal();
+
+    drawMaze();
+
+    drawStart();
+
+    drawRobot();
+
+}
+
+
+/* =========================
+   MAZE WALLS
+========================= */
+
+function drawMaze()
+{
+
+    ctx.strokeStyle =
+        "#111827";
+
+    ctx.lineWidth =
+        3;
+
+
+    for(
+        let row = 0;
+        row < SIZE;
+        row++
+    )
+    {
+
+        for(
+            let column = 0;
+            column < SIZE;
+            column++
+        )
+        {
+
+            const cell =
+                maze[row][column];
+
+
+            const x =
+                column * CELL;
+
+            const y =
+                row * CELL;
+
+
+            ctx.beginPath();
+
+
+            if(cell.north)
+            {
+
+                ctx.moveTo(
+                    x,
+                    y
+                );
+
+                ctx.lineTo(
+                    x + CELL,
+                    y
+                );
+
+            }
+
+
+            if(cell.south)
+            {
+
+                ctx.moveTo(
+                    x,
+                    y + CELL
+                );
+
+                ctx.lineTo(
+                    x + CELL,
+                    y + CELL
+                );
+
+            }
+
+
+            if(cell.west)
+            {
+
+                ctx.moveTo(
+                    x,
+                    y
+                );
+
+                ctx.lineTo(
+                    x,
+                    y + CELL
+                );
+
+            }
+
+
+            if(cell.east)
+            {
+
+                ctx.moveTo(
+                    x + CELL,
+                    y
+                );
+
+                ctx.lineTo(
+                    x + CELL,
+                    y + CELL
+                );
+
+            }
+
+
+            ctx.stroke();
+
+        }
+
+    }
+
+}
+
+
+/* =========================
+   GOAL
+========================= */
+
+function drawGoal()
+{
+
+    const x =
+        7 * CELL;
+
+    const y =
+        7 * CELL;
+
+
+    ctx.fillStyle =
+        "rgba(37,99,235,0.15)";
+
+
+    ctx.fillRect(
+        x,
+        y,
+        CELL * 2,
+        CELL * 2
+    );
+
+
+    ctx.strokeStyle =
+        "#2563eb";
+
+    ctx.lineWidth =
+        3;
+
+
+    ctx.strokeRect(
+        x + 3,
+        y + 3,
+        CELL * 2 - 6,
+        CELL * 2 - 6
+    );
+
+
+    ctx.fillStyle =
+        "#2563eb";
+
+
+    ctx.font =
+        "bold 14px Arial";
+
+
+    ctx.textAlign =
+        "center";
+
+
+    ctx.textBaseline =
+        "middle";
+
+
+    ctx.fillText(
+        "GOAL",
+        x + CELL,
+        y + CELL
+    );
+
+}
+
+
+/* =========================
+   START
+========================= */
+
+function drawStart()
+{
+
+    const x =
+        CELL / 2;
+
+    const y =
+        15 * CELL +
+        CELL / 2;
+
+
+    ctx.fillStyle =
+        "#16a34a";
+
+
+    ctx.beginPath();
+
+    ctx.arc(
+        x,
+        y,
+        6,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fill();
+
+}
+
+
+/* =========================
+   PATH
+========================= */
+
+function drawPath()
+{
+
+    if(visiblePath.length === 0)
+    {
+        return;
+    }
+
+
+    /*
+        Draw visited cells.
+    */
+
+    for(
+        const point of visiblePath
+    )
+    {
+
+        ctx.fillStyle =
+            "rgba(96,165,250,0.12)";
+
+
+        ctx.fillRect(
+            point.column * CELL,
+            point.row * CELL,
+            CELL,
+            CELL
+        );
+
+    }
+
+
+    /*
+        Draw continuous path.
+    */
+
+    if(visiblePath.length < 2)
+    {
+        return;
+    }
+
+
+    ctx.strokeStyle =
+        "#60a5fa";
+
+    ctx.lineWidth =
+        5;
+
+    ctx.lineCap =
+        "round";
+
+    ctx.lineJoin =
+        "round";
+
+
+    ctx.beginPath();
+
+
+    for(
+        let i = 0;
+        i < visiblePath.length;
+        i++
+    )
+    {
+
+        const point =
+            visiblePath[i];
+
+
+        const x =
+            point.column * CELL +
+            CELL / 2;
+
+
+        const y =
+            point.row * CELL +
+            CELL / 2;
+
+
+        if(i === 0)
+        {
+
+            ctx.moveTo(
+                x,
+                y
+            );
+
+        }
+        else
+        {
+
+            ctx.lineTo(
+                x,
+                y
+            );
+
+        }
+
+    }
+
+
+    ctx.stroke();
+
+}
+
+
+/* =========================
+   ROBOT
+========================= */
+
+function drawRobot()
+{
+
+    const x =
+        visualRobot.column * CELL +
+        CELL / 2;
+
+
+    const y =
+        visualRobot.row * CELL +
+        CELL / 2;
+
+
+    ctx.save();
+
+
+    ctx.translate(
+        x,
+        y
+    );
+
+
+    switch(
+        visualRobot.direction
+    )
+    {
+
+        case "North":
+
+            ctx.rotate(
+                -Math.PI / 2
+            );
+
+            break;
+
+
+        case "East":
+
+            ctx.rotate(0);
+
+            break;
+
+
+        case "South":
+
+            ctx.rotate(
+                Math.PI / 2
+            );
+
+            break;
+
+
+        case "West":
+
+            ctx.rotate(
+                Math.PI
+            );
+
+            break;
+
+    }
+
+
+    /*
+        Robot body.
+    */
+
+    ctx.fillStyle =
+        "#ef4444";
+
+
+    ctx.beginPath();
+
+    ctx.arc(
+        0,
+        0,
+        CELL * 0.28,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fill();
+
+
+    /*
+        Direction arrow.
+    */
+
+    ctx.fillStyle =
+        "white";
+
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        CELL * 0.23,
+        0
+    );
+
+    ctx.lineTo(
+        -CELL * 0.10,
+        -CELL * 0.13
+    );
+
+    ctx.lineTo(
+        -CELL * 0.10,
+        CELL * 0.13
+    );
+
+    ctx.closePath();
+
+    ctx.fill();
+
+
+    ctx.restore();
+
+}
+
+
+/* =========================
+   ANIMATE PATH
+========================= */
+
+function animatePath()
+{
+
+    if(animationRunning)
+    {
+        return;
+    }
+
+
+    if(
+        animationIndex >=
+        completePath.length
+    )
+    {
+        return;
+    }
+
+
+    animationRunning = true;
+
+
+    const point =
+        completePath[
+            animationIndex
+        ];
+
+
+    visualRobot.row =
+        point.row;
+
+
+    visualRobot.column =
+        point.column;
+
+
+    visiblePath =
+        completePath.slice(
+            0,
+            animationIndex + 1
+        );
+
+
+    draw();
+
+
+    animationIndex++;
+
+
+    setTimeout(
+        () =>
+        {
+            animationRunning = false;
+
+            animatePath();
+        },
+        350
+    );
+
+}
+
+
+/* =========================
+   STATE UPDATE
+========================= */
+
+function updateState(data)
+{
+
+    currentState =
+        data;
+
+
+    /*
+        Statistics.
+    */
+
+    document.getElementById("step")
+        .textContent =
+        data.step ?? 0;
+
+
+    document.getElementById("position")
+        .textContent =
+        `${data.row}, ${data.column}`;
+
+
+    document.getElementById("direction")
+        .textContent =
+        data.direction ?? "North";
+
+
+    document.getElementById("moves")
+        .textContent =
+        data.moves ?? 0;
+
+
+    document.getElementById("turns")
+        .textContent =
+        data.turns ?? 0;
+
+
+    document.getElementById("visited")
+        .textContent =
+        data.visited ?? 0;
+
+
+    /*
+        Status.
+    */
+
+    if(data.finished)
+    {
+
+        document.getElementById("status")
+            .textContent =
+            "GOAL REACHED";
+
+    }
+    else if(data.running)
+    {
+
+        document.getElementById("status")
+            .textContent =
+            "SOLVING";
+
+    }
+    else
+    {
+
+        document.getElementById("status")
+            .textContent =
+            "READY";
+
+    }
+
+
+    /*
+        Timer.
+    */
+
+    updateTimer(
+        data.elapsed_ms ?? 0
+    );
+
+
+    /*
+        Receive complete path.
+    */
+
+    if(
+    data.path &&
+    data.path.length > 0
+)
+{
+    if(!pathLoaded)
+    {
+        completePath =
+            data.path.map(
+                point =>
+                ({
+                    row: point.row,
+                    column: point.column
+                })
+            );
+
+        pathLoaded = true;
+
+        animationIndex = 0;
+
+        visiblePath = [];
+
+        visualRobot =
+        {
+            row: 15,
+            column: 0,
+            direction: "North"
+        };
+
+        animatePath();
+    }
+    else if(
+        data.path.length >
+        completePath.length
+    )
+    {
+        completePath =
+            data.path.map(
+                point =>
+                ({
+                    row: point.row,
+                    column: point.column
+                })
+            );
+
+        animatePath();
+    }
+}
+
+}
+
+
+/* =========================
+   TIMER
+========================= */
+
+function updateTimer(milliseconds)
+{
+
+    const totalSeconds =
+        Math.floor(
+            milliseconds / 1000
+        );
+
+
+    const minutes =
+        Math.floor(
+            totalSeconds / 60
+        );
+
+
+    const seconds =
+        totalSeconds % 60;
+
+
+    const ms =
+        milliseconds % 1000;
+
+
+    document.getElementById("timer")
+        .textContent =
+
+        String(minutes)
+            .padStart(2, "0")
+
+        + ":" +
+
+        String(seconds)
+            .padStart(2, "0")
+
+        + "." +
+
+        String(ms)
+            .padStart(3, "0");
+
+}
+
+
+/* =========================
+   START COMMAND
+========================= */
+
+function startSimulation()
+{
+
+    fetch(
+        "/command",
+        {
+            method: "POST",
+
+            headers:
+            {
+                "Content-Type":
+                    "application/json"
+            },
+
+            body:
+                JSON.stringify(
+                {
+                    command: "start"
+                })
+        }
+    );
+
+}
+
+
+/* =========================
+   RESET COMMAND
+========================= */
+
+function resetSimulation()
+{
+
+    fetch(
+        "/command",
+        {
+            method: "POST",
+
+            headers:
+            {
+                "Content-Type":
+                    "application/json"
+            },
+
+            body:
+                JSON.stringify(
+                {
+                    command: "reset"
+                })
+        }
+    );
+
+
+    /*
+        Reset browser visualization
+        immediately.
+    */
+
+    completePath = [];
+
+    visiblePath = [];
+
+    animationIndex = 0;
+
+    animationRunning = false;
+
+    lastReceivedPathLength = 0;
+    
+    pathLoaded = false;
+    
+    visualRobot =
+    {
+        row: 15,
+
+        column: 0,
+
+        direction: "North"
+    };
+
+
+    document.getElementById("status")
+        .textContent =
+        "READY";
+
+
+    document.getElementById("timer")
+        .textContent =
+        "00:00.000";
+
+
+    document.getElementById("step")
+        .textContent =
+        "0";
+
+
+    document.getElementById("position")
+        .textContent =
+        "15, 0";
+
+
+    document.getElementById("direction")
+        .textContent =
+        "North";
+
+
+    document.getElementById("moves")
+        .textContent =
+        "0";
+
+
+    document.getElementById("turns")
+        .textContent =
+        "0";
+
+
+    document.getElementById("visited")
+        .textContent =
+        "1";
+
+
+    draw();
+
+}
+
+
+/* =========================
+   POLL STATE
+========================= */
+
+function pollState()
+{
+
+    fetch(
+        "../state.json?time="
+        + Date.now()
+    )
+
+    .then(
+        response =>
+        {
+            if(!response.ok)
+            {
+                throw new Error(
+                    "state.json unavailable"
+                );
+            }
+
+            return response.json();
+        }
+    )
+
+    .then(
+        data =>
+        {
+            updateState(data);
+        }
+    )
+
+    .catch(
+        () =>
+        {
+            // Simulator may not be running.
+        }
+    );
+
+}
+
+
+/* =========================
+   START
+========================= */
+
+loadMaze();
+
+
+setInterval(
+    pollState,
+    100
+);
+
+
+</script>
+
+</body>
+
+</html>

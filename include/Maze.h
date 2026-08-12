@@ -1,13 +1,15 @@
 #pragma once
 
+#include <string>
+
 #include "Cell.h"
 #include "Direction.h"
 #include "Position.h"
-#include <queue>
 
 class Maze
 {
 public:
+
     Maze();
 
     Cell cells[16][16];
@@ -27,6 +29,8 @@ public:
     void floodFill();
 
     void loadCompetitionMaze();
+
+    void loadFromFile(const std::string& filename);
 
     void removeWall(int row, int column, Direction direction);
 };
